@@ -7,6 +7,18 @@
 <meta name="description" content="Полосатый минималистичный планер с записью прямо в днях и автоматическим сохранением.">
 <title>Мой планер</title>
 <style>
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.lock-screen{background:#fffcfa;max-width:435px;margin:10vh auto 0;padding:40px 32px 32px;border:1px solid #fff9;border-radius:26px;box-shadow:0 12px 30px rgba(49,54,44,.12);text-align:center}
+.lock-icon{font-size:30px;color:#77875d;margin-bottom:12px}
+.lock-screen h1{font-size:37px}
+.lock-caption{margin:12px 0 22px;color:#758075;font-size:15px}
+.phrase-form{display:grid;gap:12px}
+.phrase-form input{padding:14px 15px;border:1px solid #d5d9d0;border-radius:12px;background:#fff;color:#384438;min-width:0;font:inherit}
+.phrase-form .primary{padding:13px;font-size:16px}
+.change-email{border:0;background:transparent;text-decoration:underline;color:#677658;font-size:12px;padding:3px;justify-self:center}
+#emailSetup input{width:100%}
+.phrase-message{font-size:13px;color:#a84646;margin:0;min-height:1.3em;overflow-wrap:anywhere}
+@media (max-width:600px){.lock-screen{margin:14vh 4px 0;padding:30px 22px 24px}.lock-screen h1{font-size:31px}}
 :root {
   color-scheme: light;
   --ink:#384438;
@@ -20,16 +32,16 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
+[hidden]{display:none!important}
 body{margin:0;color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:repeating-linear-gradient(90deg,var(--olive) 0 18px,var(--pink) 18px 36px);min-height:100vh}
-button,textarea{font:inherit}
+button,textarea,input{font:inherit}
 button{cursor:pointer}
-button:focus-visible,textarea:focus-visible{outline:2px solid #6f8559;outline-offset:3px}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid #6f8559;outline-offset:3px}
 .wrapper{max-width:1180px;margin:26px auto;padding:0 16px 36px}
 .app{border-radius:23px;background:var(--canvas);box-shadow:var(--shadow);overflow:hidden;border:1px solid #fff9}
 header{background:#fffcf9;padding:26px 30px 19px;border-bottom:1px solid var(--edge)}
 .header-main,.head-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 h1{font-size:clamp(28px,4vw,36px);line-height:1.15;letter-spacing:-.7px;font-weight:650;margin:0}
-.subtitle{font-size:13px;color:var(--muted);margin:7px 0 0}
 .save-state{font-size:12px;color:#657957;white-space:nowrap}
 .save-state.error{color:#aa4949}
 .bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:21px}
@@ -41,7 +53,6 @@ button:hover{filter:brightness(.97)}
 main{padding:27px 30px 38px}
 .view[hidden]{display:none}
 .view-title{font-size:21px;font-weight:650;letter-spacing:-.3px;margin:0}
-.explain{color:var(--muted);font-size:13px;margin:5px 0 0}
 .period{font-size:15px;font-weight:600;min-width:170px;text-align:center}
 .week-controls,.month-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .arrow{width:37px;height:37px;display:grid;place-items:center;padding:0;border:1px solid var(--edge);background:var(--paper)}
@@ -62,7 +73,6 @@ main{padding:27px 30px 38px}
 .day-text:focus{outline:none}
 .day-text::placeholder{font-size:14px;color:#acaeaa;font-weight:400}
 .day:focus-within{border-color:#8f9e75;box-shadow:0 0 0 2px #dce5d2}
-.under-grid{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:17px;color:var(--muted);font-size:12px}
 .month-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:20px}
 .weekday{color:#788274;text-align:center;font-size:12px;font-weight:600;padding:9px}
 .cal-day,.cal-blank{background:var(--paper);border:1px solid var(--edge);border-radius:13px;min-height:103px;padding:11px;text-align:left;overflow:hidden}
@@ -72,7 +82,20 @@ main{padding:27px 30px 38px}
 .cal-number{font-weight:650;font-size:14px}
 .cal-preview{font-size:12px;color:#718174;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere}
 .cal-day:hover{background:#f7f9f2;border-color:#a4b08a}
-.file-note{font-size:12px;color:var(--muted);margin-top:13px;line-height:1.5}
+
+.cloud-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--edge)}
+.cloud-row .cloud-explain{font-size:12px;color:var(--muted);max-width:680px}
+.cloud-buttons{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.auth-modal{border:1px solid var(--edge);border-radius:18px;padding:24px;width:min(420px,calc(100vw - 24px));color:var(--ink);box-shadow:0 20px 70px #0003}
+.auth-modal::backdrop{background:#2731287a}
+.auth-modal h2{margin:0 0 8px;font-size:23px}
+.auth-modal p{font-size:13px;color:var(--muted);line-height:1.5}
+.auth-form{display:grid;gap:12px;margin:17px 0}
+.auth-form label{display:grid;gap:5px;font-weight:600;font-size:13px}
+.auth-form input{border:1px solid #d5d9d0;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);min-width:0}
+.auth-actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}
+.auth-error{color:#aa4949!important;min-height:1.3em}
+@media (max-width:600px){.cloud-row{align-items:flex-start}.cloud-buttons{width:100%}}
 .toast{position:fixed;right:17px;bottom:16px;box-shadow:var(--shadow);padding:11px 15px;border-radius:12px;background:#f4f9ea;border:1px solid #b5c29e;color:#506743;font-size:13px;opacity:0;transform:translateY(8px);transition:opacity .15s,transform .15s;pointer-events:none;z-index:5}
 .toast.visible{opacity:1;transform:none}
 @media (max-width:950px){.week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -93,15 +116,34 @@ main{padding:27px 30px 38px}
  .cal-number{font-size:12px}
  .period{min-width:130px;font-size:14px}
 }
-@media print{body{background:white}.wrapper{margin:0;padding:0}.app{box-shadow:none}.bar,.week-controls,.month-controls,.under-grid,.save-state{display:none!important}.day-text{overflow:visible!important}}
+@media print{body{background:white}.wrapper{margin:0;padding:0}.app{box-shadow:none}.bar,.week-controls,.month-controls,.save-state{display:none!important}.day-text{overflow:visible!important}}
 </style>
 </head>
 <body>
-<div class="wrapper"><div class="app">
+<div class="wrapper">
+<section class="lock-screen" id="lockScreen" aria-label="Личный вход">
+  <div class="lock-icon" aria-hidden="true">✦</div>
+  <h1>Мой планер</h1>
+  <p class="lock-caption">Введи кодовую фразу</p>
+  <form id="phraseForm" class="phrase-form">
+    <div id="emailSetup" hidden>
+      <label for="emailInput" class="sr-only">Email аккаунта Supabase</label>
+      <input id="emailInput" type="email" placeholder="Email аккаунта (один раз)"
+             autocomplete="username" autocapitalize="none" spellcheck="false">
+    </div>
+    <label for="phraseInput" class="sr-only">Кодовая фраза</label>
+    <input id="phraseInput" type="password" placeholder="Кодовая фраза"
+           autocomplete="current-password" required spellcheck="false">
+    <button class="primary" type="submit" id="phraseSubmit">Открыть планер</button>
+    <p id="phraseMessage" class="phrase-message" role="status" aria-live="polite"></p>
+    <button type="button" class="change-email" id="changeEmailBtn" hidden>Другой email</button>
+  </form>
+</section>
+<div class="app" id="plannerApp" hidden>
  <header>
   <div class="header-main">
-   <div><h1>Мой планер</h1><p class="subtitle">Спокойные дни, свои планы.</p></div>
-   <span id="saveState" class="save-state" aria-live="polite">✓ Автосохранение</span>
+   <div><h1>Мой планер</h1></div>
+   <span id="saveState" class="save-state" aria-live="polite">☁ Мой календарь</span>
   </div>
   <div class="bar">
    <button class="tab" type="button" data-view="week" aria-selected="true">Неделя</button>
@@ -110,13 +152,14 @@ main{padding:27px 30px 38px}
     <button class="secondary" id="export" type="button" title="Скачать файл со всеми записями">↓ Сохранить копию</button>
     <button class="secondary" id="import" type="button" title="Восстановить записи из файла">↑ Загрузить копию</button>
     <input id="importFile" hidden type="file" accept=".json,application/json">
+    <button class="secondary" id="cloudLogout" type="button">Выйти</button>
    </div>
   </div>
  </header>
  <main>
   <section class="view" id="view-week">
    <div class="head-row">
-    <div><h2 class="view-title">Неделя</h2><p class="explain">Пиши прямо в дне. Можно с новой строки.</p></div>
+    <div><h2 class="view-title">Неделя</h2></div>
     <div class="week-controls">
      <button class="arrow" id="prevWeek" aria-label="Предыдущая неделя" title="Предыдущая неделя">‹</button>
      <span id="weekPeriod" class="period"></span>
@@ -125,11 +168,10 @@ main{padding:27px 30px 38px}
     </div>
    </div>
    <div id="weekGrid" class="week-grid"></div>
-   <div class="under-grid"><span>Текст сам становится компактнее, когда записей много.</span><span>Всё сохраняется во время набора.</span></div>
   </section>
   <section class="view" id="view-month" hidden>
    <div class="head-row">
-    <div><h2 class="view-title">Календарь</h2><p class="explain">Нажми на дату, чтобы открыть её неделю.</p></div>
+    <div><h2 class="view-title">Календарь</h2></div>
     <div class="month-controls">
      <button class="arrow" id="prevMonth" aria-label="Предыдущий месяц">‹</button>
      <span id="monthPeriod" class="period"></span>
@@ -139,7 +181,6 @@ main{padding:27px 30px 38px}
    </div>
    <div id="monthCalendar" class="month-calendar"></div>
   </section>
-  <div class="file-note">Записи хранятся в этом браузере. Для другого компьютера скачай копию и загрузи её там. Синхронизация по одной ссылке требует облачного хранения.</div>
  </main>
 </div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -182,7 +223,8 @@ function loadContent(){
  return {version:3,dayTexts:{}};
 }
 function showSaveError(){ $('saveState').textContent='⚠ Не удалось сохранить в браузере';$('saveState').classList.add('error'); }
-function save(){
+function save(key = null){
+ if(window.plannerCloud && window.plannerCloud.isReady()) {window.plannerCloud.localChange(key);return;}
  try {localStorage.setItem(KEY,JSON.stringify(content));$('saveState').classList.remove('error');$('saveState').textContent='✓ Сохранено';}
  catch(e){showSaveError();}
 }
@@ -223,11 +265,11 @@ function renderWeek(){
   head.append(number,name);
   const area=document.createElement('textarea');area.className='day-text';
   area.setAttribute('aria-label',`Планы на ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`);
-  area.placeholder='Запиши свои планы…';area.spellcheck=true;
+  area.placeholder='Запиши свои планы…';area.spellcheck=true;area.maxLength=30000;
   area.value=content.dayTexts[key]||'';
   area.addEventListener('input',()=>{
    if(area.value) content.dayTexts[key]=area.value; else delete content.dayTexts[key];
-   scaleTextarea(area);save();
+   scaleTextarea(area);save(key);
   });
   day.append(head,area);grid.appendChild(day);
   scaleTextarea(area);
@@ -276,12 +318,22 @@ $('importFile').addEventListener('change',async e=>{
   const parsed=JSON.parse(await file.text());
   if(!parsed || (typeof parsed.dayTexts!=='object' && typeof parsed.tasks!=='object')) throw new Error('Файл не является копией планера');
   const imported=migrateFromOld(parsed);
-  if(Object.keys(content.dayTexts).length && !confirm('Заменить текущие записи содержимым копии?'))return;
-  content=imported;save();renderWeek();renderMonth();toast('Записи восстановлены');
+  if(window.plannerCloud?.isReady()) {
+   if(!confirm('Перенести даты из копии в облако? Совпадающие даты будут перезаписаны, остальные сохранятся.'))return;
+   content={version:3,dayTexts:{...content.dayTexts,...imported.dayTexts}};
+   window.plannerCloud.importDates(Object.keys(imported.dayTexts));
+   renderWeek();renderMonth();toast('Импорт добавлен в очередь сохранения');
+  } else {
+   if(Object.keys(content.dayTexts).length && !confirm('Заменить текущие записи содержимым копии?'))return;
+   content=imported;save();renderWeek();renderMonth();toast('Записи восстановлены');
+  }
  } catch(err){alert('Не удалось загрузить копию: '+err.message);} finally {e.target.value='';}
 });
 window.addEventListener('resize',()=>document.querySelectorAll('.day-text').forEach(scaleTextarea));
 selectView('week');
 </script>
+<script src="./config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./cloud.js"></script>
 </body>
 </html>
