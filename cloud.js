@@ -1,4 +1,4 @@
-/* Cloud storage for the striped planner. Supabase client-side publishable key + RLS. */
+
 (() => {
   'use strict';
 
