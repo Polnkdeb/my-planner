@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e8d1d6">
+<meta name="description" content="Полосатый минималистичный планер с записью прямо в днях и автоматическим сохранением.">
+<title>Мой планер</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink:#384438;
+  --muted:#758075;
+  --olive:#91a070;
+  --pink:#e9cbd4;
+  --paper:#fffcfa;
+  --edge:#e5dfd9;
+  --canvas:#f7f3ef;
+  --shadow:0 12px 30px rgba(49,54,44,.12);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:repeating-linear-gradient(90deg,var(--olive) 0 18px,var(--pink) 18px 36px);min-height:100vh}
+button,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:2px solid #6f8559;outline-offset:3px}
+.wrapper{max-width:1180px;margin:26px auto;padding:0 16px 36px}
+.app{border-radius:23px;background:var(--canvas);box-shadow:var(--shadow);overflow:hidden;border:1px solid #fff9}
+header{background:#fffcf9;padding:26px 30px 19px;border-bottom:1px solid var(--edge)}
+.header-main,.head-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+h1{font-size:clamp(28px,4vw,36px);line-height:1.15;letter-spacing:-.7px;font-weight:650;margin:0}
+.subtitle{font-size:13px;color:var(--muted);margin:7px 0 0}
+.save-state{font-size:12px;color:#657957;white-space:nowrap}
+.save-state.error{color:#aa4949}
+.bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:21px}
+.tab,.secondary,.arrow,.primary{border:1px solid transparent;border-radius:11px;padding:9px 14px;background:#f0ede7;font-weight:600;color:var(--ink)}
+.tab[aria-selected="true"],.primary{background:#77875d;color:#fff}
+.secondary{background:transparent;border-color:var(--edge);font-size:13px}
+.actions{display:flex;gap:7px;margin-left:auto;flex-wrap:wrap}
+button:hover{filter:brightness(.97)}
+main{padding:27px 30px 38px}
+.view[hidden]{display:none}
+.view-title{font-size:21px;font-weight:650;letter-spacing:-.3px;margin:0}
+.explain{color:var(--muted);font-size:13px;margin:5px 0 0}
+.period{font-size:15px;font-weight:600;min-width:170px;text-align:center}
+.week-controls,.month-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.arrow{width:37px;height:37px;display:grid;place-items:center;padding:0;border:1px solid var(--edge);background:var(--paper)}
+.today-btn{background:transparent;border:0;color:#6b7954;padding:8px;font-size:13px;font-weight:600}
+.week-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-top:21px;align-items:stretch}
+.day{background:var(--paper);border:1px solid var(--edge);border-radius:16px;padding:15px 15px 12px;min-width:0;display:flex;flex-direction:column;min-height:278px;transition:border-color .15s}
+.day.is-today{border-color:#a1ae81;background:#fffef9}
+.day-header{display:flex;align-items:baseline;gap:9px;border-bottom:1px solid #efeae5;padding-bottom:11px;margin-bottom:9px}
+.day-number{font-weight:680;font-size:29px;letter-spacing:-1px;line-height:1}
+.day-label{font-size:14px;font-weight:550;color:#6c776a}
+.day.is-today .day-label{color:#5d704c}
+.day-text{
+  display:block;width:100%;height:174px;min-height:174px;max-height:520px;flex:1;
+  padding:4px 1px 5px;border:0;outline:0;background:transparent;color:var(--ink);
+  font-size:17px;font-weight:400;line-height:1.48;resize:none;overflow-y:hidden;
+  overflow-wrap:anywhere;white-space:pre-wrap;
+}
+.day-text:focus{outline:none}
+.day-text::placeholder{font-size:14px;color:#acaeaa;font-weight:400}
+.day:focus-within{border-color:#8f9e75;box-shadow:0 0 0 2px #dce5d2}
+.under-grid{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:17px;color:var(--muted);font-size:12px}
+.month-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:20px}
+.weekday{color:#788274;text-align:center;font-size:12px;font-weight:600;padding:9px}
+.cal-day,.cal-blank{background:var(--paper);border:1px solid var(--edge);border-radius:13px;min-height:103px;padding:11px;text-align:left;overflow:hidden}
+.cal-blank{background:rgba(255,255,255,.32)}
+.cal-day{width:100%;display:flex;flex-direction:column;gap:5px;color:var(--ink)}
+.cal-day.current{border-color:var(--olive)}
+.cal-number{font-weight:650;font-size:14px}
+.cal-preview{font-size:12px;color:#718174;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere}
+.cal-day:hover{background:#f7f9f2;border-color:#a4b08a}
+.file-note{font-size:12px;color:var(--muted);margin-top:13px;line-height:1.5}
+.toast{position:fixed;right:17px;bottom:16px;box-shadow:var(--shadow);padding:11px 15px;border-radius:12px;background:#f4f9ea;border:1px solid #b5c29e;color:#506743;font-size:13px;opacity:0;transform:translateY(8px);transition:opacity .15s,transform .15s;pointer-events:none;z-index:5}
+.toast.visible{opacity:1;transform:none}
+@media (max-width:950px){.week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){
+ .wrapper{margin:9px auto;padding:0 8px 26px}
+ .app{border-radius:16px}
+ header{padding:19px 16px 16px}
+ .bar{margin-top:16px}
+ .actions{margin-left:0;width:100%}
+ main{padding:19px 14px 26px}
+ .week-grid{grid-template-columns:1fr;gap:10px}
+ .day{min-height:212px}
+ .day-text{height:128px;min-height:128px}
+ .month-calendar{gap:4px}
+ .cal-day,.cal-blank{min-height:67px;padding:5px;border-radius:8px}
+ .cal-preview{font-size:9px;-webkit-line-clamp:2}
+ .weekday{font-size:10px;padding:5px 2px}
+ .cal-number{font-size:12px}
+ .period{min-width:130px;font-size:14px}
+}
+@media print{body{background:white}.wrapper{margin:0;padding:0}.app{box-shadow:none}.bar,.week-controls,.month-controls,.under-grid,.save-state{display:none!important}.day-text{overflow:visible!important}}
+</style>
+</head>
+<body>
+<div class="wrapper"><div class="app">
+ <header>
+  <div class="header-main">
+   <div><h1>Мой планер</h1><p class="subtitle">Спокойные дни, свои планы.</p></div>
+   <span id="saveState" class="save-state" aria-live="polite">✓ Автосохранение</span>
+  </div>
+  <div class="bar">
+   <button class="tab" type="button" data-view="week" aria-selected="true">Неделя</button>
+   <button class="tab" type="button" data-view="month" aria-selected="false">Календарь</button>
+   <div class="actions">
+    <button class="secondary" id="export" type="button" title="Скачать файл со всеми записями">↓ Сохранить копию</button>
+    <button class="secondary" id="import" type="button" title="Восстановить записи из файла">↑ Загрузить копию</button>
+    <input id="importFile" hidden type="file" accept=".json,application/json">
+   </div>
+  </div>
+ </header>
+ <main>
+  <section class="view" id="view-week">
+   <div class="head-row">
+    <div><h2 class="view-title">Неделя</h2><p class="explain">Пиши прямо в дне. Можно с новой строки.</p></div>
+    <div class="week-controls">
+     <button class="arrow" id="prevWeek" aria-label="Предыдущая неделя" title="Предыдущая неделя">‹</button>
+     <span id="weekPeriod" class="period"></span>
+     <button class="arrow" id="nextWeek" aria-label="Следующая неделя" title="Следующая неделя">›</button>
+     <button class="today-btn" id="weekToday">Сегодня</button>
+    </div>
+   </div>
+   <div id="weekGrid" class="week-grid"></div>
+   <div class="under-grid"><span>Текст сам становится компактнее, когда записей много.</span><span>Всё сохраняется во время набора.</span></div>
+  </section>
+  <section class="view" id="view-month" hidden>
+   <div class="head-row">
+    <div><h2 class="view-title">Календарь</h2><p class="explain">Нажми на дату, чтобы открыть её неделю.</p></div>
+    <div class="month-controls">
+     <button class="arrow" id="prevMonth" aria-label="Предыдущий месяц">‹</button>
+     <span id="monthPeriod" class="period"></span>
+     <button class="arrow" id="nextMonth" aria-label="Следующий месяц">›</button>
+     <button class="today-btn" id="monthToday">Сегодня</button>
+    </div>
+   </div>
+   <div id="monthCalendar" class="month-calendar"></div>
+  </section>
+  <div class="file-note">Записи хранятся в этом браузере. Для другого компьютера скачай копию и загрузи её там. Синхронизация по одной ссылке требует облачного хранения.</div>
+ </main>
+</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const KEY = 'polina-striped-planner-v3';
+const OLD_KEY = 'polina-striped-planner-v2';
+const DAYS = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
+const DAY_SHORT = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MONTHS_NOM = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const TODAY = new Date(); TODAY.setHours(12,0,0,0);
+const dateKey = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const startOfWeek = d => { const t = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12); t.setDate(t.getDate() - ((t.getDay()+6)%7)); return t; };
+const addDays = (d,n) => {const t = new Date(d); t.setDate(t.getDate()+n); return t;};
+const $ = id => document.getElementById(id);
+let weekStart = startOfWeek(TODAY);
+let monthStart = new Date(TODAY.getFullYear(),TODAY.getMonth(),1,12);
+let content = loadContent();
+function migrateFromOld(obj) {
+ const dayTexts = {};
+ if(obj && obj.dayTexts && typeof obj.dayTexts === 'object'){
+  for(const [date,value] of Object.entries(obj.dayTexts)) if(/^\d{4}-\d{2}-\d{2}$/.test(date) && typeof value === 'string') dayTexts[date] = value;
+ }
+ if(obj && obj.tasks && typeof obj.tasks === 'object'){
+  for(const [date,tasks] of Object.entries(obj.tasks)){
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Array.isArray(tasks) || dayTexts[date]) continue;
+   dayTexts[date] = tasks.map(t => [t.done ? '✓ ' : '', t.time ? t.time + '  ' : '', t.text || ''].join('')).filter(Boolean).join('\n');
+  }
+ }
+ return {version:3,dayTexts};
+}
+function loadContent(){
+ try {
+  const stored = localStorage.getItem(KEY);
+  if(stored) return migrateFromOld(JSON.parse(stored));
+  const old = localStorage.getItem(OLD_KEY);
+  if(old){const result = migrateFromOld(JSON.parse(old)); localStorage.setItem(KEY,JSON.stringify(result));return result;}
+ } catch(err){setTimeout(()=>showSaveError(),0);}
+ return {version:3,dayTexts:{}};
+}
+function showSaveError(){ $('saveState').textContent='⚠ Не удалось сохранить в браузере';$('saveState').classList.add('error'); }
+function save(){
+ try {localStorage.setItem(KEY,JSON.stringify(content));$('saveState').classList.remove('error');$('saveState').textContent='✓ Сохранено';}
+ catch(e){showSaveError();}
+}
+function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('visible');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('visible'),2300);}
+function selectView(view){
+ document.querySelectorAll('.tab').forEach(tab=>tab.setAttribute('aria-selected', String(tab.dataset.view === view)));
+ ['week','month'].forEach(v=> $('view-'+v).hidden = v !== view);
+ if(view === 'week') renderWeek(); else renderMonth();
+}
+function scaleTextarea(el){
+ const base = window.matchMedia('(max-width:600px)').matches ? 128 : 174;
+ const target = window.matchMedia('(max-width:600px)').matches ? 236 : 234;
+ const cap = window.matchMedia('(max-width:600px)').matches ? 500 : 450;
+ el.style.height = `${base}px`;
+ el.style.overflowY = 'hidden';
+ const sizes=[17,16,15,14,13,12];
+ for(const size of sizes){
+  el.style.fontSize = size+'px';
+  if(el.scrollHeight <= target) break;
+ }
+ const necessary = el.scrollHeight+3;
+ el.style.height = Math.min(cap, Math.max(base,necessary))+'px';
+ if(necessary>cap) el.style.overflowY='auto';
+}
+function renderWeek(){
+ const grid=$('weekGrid');
+ grid.replaceChildren();
+ const last=addDays(weekStart,6);
+ const startLabel = `${weekStart.getDate()} ${MONTHS[weekStart.getMonth()]}`;
+ const endLabel = `${last.getDate()} ${MONTHS[last.getMonth()]}`;
+ $('weekPeriod').textContent = `${startLabel} — ${endLabel}`;
+ for(let i=0;i<7;i++){
+  const d=addDays(weekStart,i), key=dateKey(d);
+  const day=document.createElement('article');day.className='day'+(key===dateKey(TODAY)?' is-today':'');
+  const head=document.createElement('div');head.className='day-header';
+  const number=document.createElement('span');number.className='day-number';number.textContent=d.getDate();
+  const name=document.createElement('span');name.className='day-label';name.textContent=DAYS[i];
+  head.append(number,name);
+  const area=document.createElement('textarea');area.className='day-text';
+  area.setAttribute('aria-label',`Планы на ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`);
+  area.placeholder='Запиши свои планы…';area.spellcheck=true;
+  area.value=content.dayTexts[key]||'';
+  area.addEventListener('input',()=>{
+   if(area.value) content.dayTexts[key]=area.value; else delete content.dayTexts[key];
+   scaleTextarea(area);save();
+  });
+  day.append(head,area);grid.appendChild(day);
+  scaleTextarea(area);
+ }
+}
+function renderMonth(){
+ $('monthPeriod').textContent=`${MONTHS_NOM[monthStart.getMonth()]} ${monthStart.getFullYear()}`;
+ const cal=$('monthCalendar');cal.replaceChildren();
+ DAY_SHORT.forEach(w=>{const el=document.createElement('span');el.className='weekday';el.textContent=w;cal.appendChild(el);});
+ const offset=(monthStart.getDay()+6)%7;
+ for(let i=0;i<offset;i++){const blank=document.createElement('div');blank.className='cal-blank';cal.appendChild(blank);}
+ const count=new Date(monthStart.getFullYear(),monthStart.getMonth()+1,0).getDate();
+ for(let n=1;n<=count;n++){
+  const date=new Date(monthStart.getFullYear(),monthStart.getMonth(),n,12),key=dateKey(date);
+  const day=document.createElement('button');day.className='cal-day'+(key===dateKey(TODAY)?' current':'');
+  day.setAttribute('aria-label',`Открыть ${n} ${MONTHS[date.getMonth()]}`);
+  const number=document.createElement('span');number.className='cal-number';number.textContent=n;
+  const preview=document.createElement('span');preview.className='cal-preview';preview.textContent=(content.dayTexts[key]||'').trim();
+  day.append(number,preview);
+  day.addEventListener('click',()=>{
+   weekStart=startOfWeek(date);selectView('week');
+   const index=(date.getDay()+6)%7;
+   const target=$('weekGrid').children[index];
+   target?.querySelector('textarea')?.focus();
+   target?.scrollIntoView({block:'nearest',behavior:'smooth'});
+  });
+  cal.appendChild(day);
+ }
+}
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>selectView(btn.dataset.view)));
+$('prevWeek').addEventListener('click',()=>{weekStart=addDays(weekStart,-7);renderWeek();});
+$('nextWeek').addEventListener('click',()=>{weekStart=addDays(weekStart,7);renderWeek();});
+$('weekToday').addEventListener('click',()=>{weekStart=startOfWeek(TODAY);renderWeek();});
+$('prevMonth').addEventListener('click',()=>{monthStart=new Date(monthStart.getFullYear(),monthStart.getMonth()-1,1,12);renderMonth();});
+$('nextMonth').addEventListener('click',()=>{monthStart=new Date(monthStart.getFullYear(),monthStart.getMonth()+1,1,12);renderMonth();});
+$('monthToday').addEventListener('click',()=>{monthStart=new Date(TODAY.getFullYear(),TODAY.getMonth(),1,12);renderMonth();});
+$('export').addEventListener('click',()=>{
+ const payload=JSON.stringify({...content, exportedAt:new Date().toISOString()},null,2);
+ const objectUrl=URL.createObjectURL(new Blob([payload],{type:'application/json'}));
+ const a=document.createElement('a');a.href=objectUrl;a.download='moi-planer-kopiya-'+dateKey(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),5000);toast('Резервная копия скачана');
+});
+$('import').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async e=>{
+ const file=e.target.files?.[0]; if(!file) return;
+ try {
+  const parsed=JSON.parse(await file.text());
+  if(!parsed || (typeof parsed.dayTexts!=='object' && typeof parsed.tasks!=='object')) throw new Error('Файл не является копией планера');
+  const imported=migrateFromOld(parsed);
+  if(Object.keys(content.dayTexts).length && !confirm('Заменить текущие записи содержимым копии?'))return;
+  content=imported;save();renderWeek();renderMonth();toast('Записи восстановлены');
+ } catch(err){alert('Не удалось загрузить копию: '+err.message);} finally {e.target.value='';}
+});
+window.addEventListener('resize',()=>document.querySelectorAll('.day-text').forEach(scaleTextarea));
+selectView('week');
+</script>
+</body>
+</html>
